@@ -1,0 +1,2384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlgoHub NFL Week 14</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e13;--card:#12161d;--card2:#171c25;--line:#222a35;--tx:#e6edf3;--mu:#7d8590;
+--lean:#58a6ff;--play:#3fb950;--ham:#f2b134;--neg:#f85149}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,sans-serif;padding:28px 16px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.num,.proj,.cols span,.top h1,.stats b,.wplab,.sval,.pick{font-family:"Barlow Condensed",sans-serif}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+.top .k{color:var(--mu);font-size:12px;letter-spacing:.18em;font-weight:600}
+.top h1{font-size:44px;font-weight:800;letter-spacing:.02em;line-height:1}
+.stats{display:flex;gap:22px} .stats div{text-align:right} .stats small{display:block;color:var(--mu);font-size:11px;letter-spacing:.14em}
+.stats b{font-size:30px} .stats .h b{color:var(--ham)} .stats .p b{color:var(--play)}
+.tabs{display:flex;gap:6px;margin:18px 0 6px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--mu);padding:7px 14px;border-radius:999px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer}
+.tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px}
+.dayhead h2{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.16em} .dayhead span{color:var(--mu);font-size:11px;letter-spacing:.14em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;border-top:3px solid var(--line)}
+.card.b-lean{border-top-color:var(--lean)} .card.b-play{border-top-color:var(--play)}
+.card.b-hammer{border-top-color:var(--ham);box-shadow:0 0 0 1px rgba(242,177,52,.25),0 8px 30px rgba(242,177,52,.08)}
+.meta{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;color:var(--mu);font-size:11px;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.meta span:last-child{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.badge{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:800 13px "Barlow Condensed";letter-spacing:.04em;flex:none}
+.tname{flex:1;min-width:0} .tname b{display:block;font-size:16px;font-weight:600} .tname small{color:var(--mu);font-size:12px}
+.proj{font-size:32px;font-weight:700;color:var(--mu)} .team.fav .proj{color:var(--tx)}
+.wp{padding:6px 16px 14px} .wplab{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:6px}
+.wplab .cap{color:var(--mu);font:600 10px Inter,system-ui,sans-serif;letter-spacing:.16em;align-self:center}
+.wpbar{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;background:var(--line)} .wpbar i{display:block;height:100%}
+.mkt{border-top:1px solid var(--line);padding:12px 16px;background:var(--card2)}
+.mlabel{color:var(--mu);font:600 10px Inter,system-ui,sans-serif;letter-spacing:.18em;margin-bottom:8px} .mlabel em{font-style:normal;letter-spacing:.04em;opacity:.7}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .cols small{display:block;color:var(--mu);font-size:10px;letter-spacing:.14em}
+.cols span{font-size:20px;font-weight:700} .edge span{color:var(--mu)} .edge.hot span{color:var(--tx);font-size:26px}
+.pick{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:.02em}
+.pick .tier{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.14em;padding:4px 8px;border-radius:6px;color:#0b0e13}
+.t-lean .tier{background:var(--lean)} .t-play .tier{background:var(--play)} .t-hammer .tier{background:var(--ham)}
+.t-hammer{color:var(--ham)} .pick.none{color:#4b535d;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.16em}
+.ml{border-top:1px solid var(--line);padding:10px 16px;font-size:12px;color:var(--mu);letter-spacing:.06em;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ml b{color:var(--play);font-size:14px}
+.strip{border-top:1px solid var(--line);padding:12px 16px}
+.srow{display:grid;grid-template-columns:1fr 90px 46px;align-items:center;gap:10px;font-size:12px;padding:3px 0}
+.slab em{color:var(--mu);font-style:normal}
+.sbar{position:relative;height:6px;background:var(--line);border-radius:99px}
+.sbar::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:12px;background:var(--mu)}
+.sbar i{position:absolute;top:0;height:100%;border-radius:99px} .sbar i.pos{left:50%;background:var(--play)} .sbar i.neg{right:50%;background:var(--neg)}
+.sval{text-align:right;font-size:15px;font-weight:700} .sval.pos{color:var(--play)} .sval.neg{color:var(--neg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.chip{font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;color:#c9d1d9;border:1px solid var(--line);background:#0f1319;padding:4px 8px;border-radius:6px}
+.stats .pp b{color:var(--lean)}
+.ptoggle{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--line);
+background:#0f1319;color:var(--tx);padding:13px 16px;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.16em;cursor:pointer}
+.ptoggle:hover{background:#141a22} .ptoggle em{font-style:normal;color:var(--play);margin-left:8px}
+.ptoggle .car{transition:transform .2s;color:var(--mu)} .ptoggle[aria-expanded="true"] .car{transform:rotate(180deg)}
+.props{border-top:1px solid var(--line);padding:6px 0 8px;background:#0f1319}
+.pfilt{display:flex;gap:5px;flex-wrap:wrap;padding:6px 16px 8px}
+.pfilt button{background:transparent;border:1px solid var(--line);color:var(--mu);border-radius:999px;padding:4px 9px;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;cursor:pointer}
+.pfilt button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:5px;padding:10px 16px;border-top:1px solid #1a2029}
+.pl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pl b{font-size:14px;font-weight:600} .pl small{color:var(--mu);font-size:11px}
+.pm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mu);font-size:10px;letter-spacing:.08em}
+.pm b{color:var(--tx);font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.pm .mk{color:#c9d1d9;font-weight:700;letter-spacing:.12em}
+.ptier{flex:none;display:flex;align-items:center;gap:7px;font:700 17px "Barlow Condensed",sans-serif;white-space:nowrap}
+.ptier i{font:800 9px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.12em;padding:3px 6px;border-radius:5px;color:#0b0e13}
+.ptier small{color:var(--mu);font-size:12px}
+.ptier.t-lotto i{background:#bc8cff} .ptier.t-lotto{color:#d2b4ff}
+.ptier.t-lean i{background:var(--lean)} .ptier.t-play i{background:var(--play)} .ptier.t-hammer i{background:var(--ham)} .ptier.t-hammer{color:var(--ham)}
+.pnone{flex:none;color:#4b535d;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.14em}
+.q{font:800 9px Inter,system-ui,sans-serif;color:#0b0e13;background:var(--ham);padding:2px 4px;border-radius:4px;vertical-align:2px}
+.chip.inj{color:#ffb4ab;border-color:#5a2a27;background:#1d1212}
+.dlab{margin-top:12px} .dline{display:flex;gap:10px;font-size:12px;padding:3px 0;align-items:baseline}
+.dline b{flex:none;width:52px;font-weight:600} .dline span{color:#c9d1d9;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.cov{font:700 10px Inter,system-ui,sans-serif;letter-spacing:.08em;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:#c9d1d9}
+.cov.ok{color:var(--play);border-color:#1f4d2b;background:#0f1d14} .cov.bad{color:var(--neg);border-color:#5a2a27;background:#1d1212}
+.pproj{flex:none;font:700 18px "Barlow Condensed",sans-serif;color:var(--mu)}
+.foot{color:var(--mu);font-size:11px;margin-top:30px;letter-spacing:.06em}
+.hide,.prow[data-hide="1"]{display:none}
+</style></head><body><div class="wrap">
+  <div class="top">
+    <div><div class="k">THE ALGOHUB · NFL GAME ALGO · 2026</div><h1>WEEK 14</h1></div>
+    <div class="stats">
+      <div><small>GAMES</small><b>15</b></div>
+      <div class="p"><small>PLAYS</small><b>10</b></div>
+      <div class="h"><small>HAMMERS</small><b>3</b></div>
+      <div class="pp"><small>PROP PLAYS</small><b>24</b></div>
+    </div>
+  </div>
+  <div class="tabs"><button class="on" data-f="all">ALL</button><button data-f="plays">PLAYS ONLY</button><button data-f="THU">THU</button><button data-f="SUN">SUN</button><button data-f="MON">MON</button></div>
+  
+  <section class="day" data-day="THU">
+    <div class="dayhead"><h2>THURSDAY, DECEMBER 10</h2><span>1 GAME</span></div>
+    <div class="grid">
+    <article class="card b-hammer" data-day="THU" data-play="1" data-rank="3">
+      <header class="meta"><span>THU · 8:15 PM ET</span><span>Gillette Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#4F2683;color:#FFC62F">MIN</span>
+        <div class="tname"><b>Vikings</b><small>9-3 · Kyler Murray</small></div>
+        <div class="proj">18.1</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#002244;color:#fff">NE</span>
+        <div class="tname"><b>Patriots</b><small>7-5 · Tommy DeVito</small></div>
+        <div class="proj">20.1</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>MIN 44%</span><span class="cap">WIN PROB</span><span>NE 56%</span></div>
+        <div class="wpbar"><i style="width:44.1%;background:#4F2683"></i><i style="width:55.9%;background:#002244"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>MIN -5.5</span></div>
+          <div><small>MODEL</small><span>NE -2.0</span></div>
+          <div class="edge hot"><small>EDGE</small><span>7.5</span></div>
+        </div>
+        <div class="pick t-hammer"><span class="tier">HAMMER</span>NE +5.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>39.5</span></div>
+          <div><small>MODEL</small><span>38.2</span></div>
+          <div class="edge "><small>EDGE</small><span>1.3</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>NE +212</b><span>+24.2% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">MIN PASS O <em>vs</em> NE D</span>
+            <span class="sbar"><i class="neg" style="width:9.0%"></i></span>
+            <span class="sval neg">-0.05</span></div>
+          <div class="srow"><span class="slab">MIN RUSH O <em>vs</em> NE D</span>
+            <span class="sbar"><i class="neg" style="width:3.3%"></i></span>
+            <span class="sval neg">-0.02</span></div>
+          <div class="srow"><span class="slab">NE PASS O <em>vs</em> MIN D</span>
+            <span class="sbar"><i class="neg" style="width:13.1%"></i></span>
+            <span class="sval neg">-0.08</span></div>
+          <div class="srow"><span class="slab">NE RUSH O <em>vs</em> MIN D</span>
+            <span class="sbar"><i class="pos" style="width:5.8%"></i></span>
+            <span class="sval pos">+0.03</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>MIN D</b><span>MAN 18% · C2 · PRESS 33% · BLITZ 70%</span></div><div class="dline"><b>NE D</b><span>MAN 31% · C3 · PRESS 30% · BLITZ 33%</span></div></div>
+      <div class="chips"><span class="chip">MIN SHORT WEEK</span><span class="chip">NE SHORT WEEK</span><span class="chip">NE QB CHANGE</span><span class="chip">39°F · 3 MPH</span><span class="chip inj">OUT: Drake Maye</span><span class="chip inj">OUT: Aj Brown</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 53 <em>9 PLAYS</em><span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class="on" data-pm="plays">PLAYS · 9</button><button data-pm="all">ALL</button><button data-pm="pass_yds">PASS</button><button data-pm="rush_yds">RUSH</button><button data-pm="rec_yds">REC YDS</button><button data-pm="receptions">REC</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Justin Jefferson</b> <small>WR · MIN</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>U 6.5 <small>DK +111</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>6.5</b></span><span>PROJ <b>5.6</b></span><span>HIT <b>6/11</b></span><span>MKT <b>44%</b></span><span>EDGE <b>+8.5</b></span><span>EV <b>+18%</b></span><span>vs MAN <b>7.6</b></span><span>ZONE <b>9.0</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="1">
+            <div class="pl"><b>Rhamondre Stevenson</b> <small>RB · NE</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 53.5 <small>DK -109</small></span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>53.5</b></span><span>PROJ <b>79.0</b></span><span>HIT <b>4/12</b></span><span>MKT <b>49%</b></span><span>EDGE <b>+6.8</b></span><span>EV <b>+13%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="1">
+            <div class="pl"><b>Jordan Mason</b> <small>RB · MIN</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 46.5 <small>DK -111</small></span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>46.5</b></span><span>PROJ <b>70.0</b></span><span>HIT <b>5/8</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+6.3</b></span><span>EV <b>+12%</b></span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Tommy DeVito</b> <small>QB · NE</small></div>
+            <span class="ptier t-play"><i>PLAY</i>O 182.5 <small>DK -112</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>182.5</b></span><span>PROJ <b>206.6</b></span><span>HIT <b>2/5</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+4.8</b></span><span>EV <b>+9%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Jordan Addison</b> <small>WR · MIN</small></div>
+            <span class="ptier t-play"><i>PLAY</i>U 2.5 <small>DK +133</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>2.7</b></span><span>HIT <b>4/8</b></span><span>MKT <b>41%</b></span><span>EDGE <b>+3.9</b></span><span>EV <b>+9%</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>8.9</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Romeo Doubs</b> <small>WR · NE</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 2.5 <small>DK -145</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>1.9</b></span><span>HIT <b>4/7</b></span><span>MKT <b>56%</b></span><span>EDGE <b>+3.3</b></span><span>EV <b>+6%</b></span><span>vs MAN <b>8.3</b></span><span>ZONE <b>8.2</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>DeMario Douglas</b> <small>WR · NE</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 3.5 <small>DK -148</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>2.9</b></span><span>HIT <b>7/12</b></span><span>MKT <b>57%</b></span><span>EDGE <b>+2.6</b></span><span>EV <b>+4%</b></span><span>vs MAN <b>8.5</b></span><span>ZONE <b>7.1</b></span><span class="cov ">COV -2%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Eli Raridon</b> <small>TE · NE</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 2.5 <small>DK -138</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>2.1</b></span><span>HIT <b>7/11</b></span><span>MKT <b>55%</b></span><span>EDGE <b>+2.2</b></span><span>EV <b>+4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-lotto="1">
+            <div class="pl"><b>DeMario Douglas</b> <small>WR · NE</small></div>
+            <span class="ptier t-lotto"><i>🎰 LOTTO</i>YES <small>+550</small></span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>24%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>14%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Justin Jefferson</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>81.5</b></span><span>PROJ <b>69.7</b></span><span>HIT <b>8/11</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.6</b></span><span>ZONE <b>9.0</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Mack Hollins</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>27.5</b></span><span>PROJ <b>41.4</b></span><span>HIT <b>7/8</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.9</b></span><span>ZONE <b>9.5</b></span><span class="cov ok">COV ✓ +4%</span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Tommy DeVito</b> <small>QB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>16.5</b></span><span>PROJ <b>18.9</b></span><span>HIT <b>3/5</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Hunter Henry</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>3.0</b></span><span>HIT <b>8/12</b></span><span>MKT <b>55%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>9.1</b></span><span class="cov bad">COV ✗ +4%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Rhamondre Stevenson</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>18.5</b></span><span>PROJ <b>20.2</b></span><span>HIT <b>5/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>7.3</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>T.J. Hockenson</b> <small>TE · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>4.5</b></span><span>PROJ <b>4.4</b></span><span>HIT <b>8/11</b></span><span>MKT <b>51%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>6.9</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>T.J. Hockenson</b> <small>TE · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>44.5</b></span><span>PROJ <b>43.3</b></span><span>HIT <b>6/11</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>6.9</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Rhamondre Stevenson</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>2.9</b></span><span>HIT <b>3/12</b></span><span>MKT <b>42%</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>7.3</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Eli Raridon</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>21.5</b></span><span>PROJ <b>24.7</b></span><span>HIT <b>5/11</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Lan Larison</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3000</b></span><span>PROJ <b>10%</b></span><span>HIT <b>1/6</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>DeeJay Dallas</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2800</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/12</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Efton Chism III</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2500</b></span><span>PROJ <b>13%</b></span><span>HIT <b>2/9</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jeshaun Jones</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2800</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/4</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Max Bredeson</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3000</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/4</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Cameron Latu</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3500</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/6</b></span><span>MKT <b>2%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Reggie Gilliam</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+4000</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/2</b></span><span>MKT <b>2%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Ben Yurosek</b> <small>TE · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2200</b></span><span>PROJ <b>13%</b></span><span>HIT <b>0/5</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Hunter Henry</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>28.5</b></span><span>PROJ <b>31.6</b></span><span>HIT <b>3/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>9.1</b></span><span class="cov bad">COV ✗ +4%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kirk Cousins</b> <small>QB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1200</b></span><span>PROJ <b>15%</b></span><span>HIT <b>2/13</b></span><span>MKT <b>7%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Gavin Bartholomew</b> <small>TE · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1500</b></span><span>PROJ <b>12%</b></span><span>HIT <b>1/6</b></span><span>MKT <b>6%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kyle Williams</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1300</b></span><span>PROJ <b>13%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>6%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Corey Kiner</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>15%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>10%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Aaron Jones</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>1.5</b></span><span>PROJ <b>2.0</b></span><span>HIT <b>6/12</b></span><span>MKT <b>53%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>6.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Mack Hollins</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>24%</b></span><span>HIT <b>2/8</b></span><span>MKT <b>14%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tai Felton</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+700</b></span><span>PROJ <b>15%</b></span><span>HIT <b>0/8</b></span><span>MKT <b>11%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Romeo Doubs</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>21%</b></span><span>HIT <b>2/7</b></span><span>MKT <b>14%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Aaron Jones</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>8.5</b></span><span>PROJ <b>14.6</b></span><span>HIT <b>6/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>6.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Cody White</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+850</b></span><span>PROJ <b>13%</b></span><span>HIT <b>2/10</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tommy DeVito</b> <small>QB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+650</b></span><span>PROJ <b>15%</b></span><span>HIT <b>0/5</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Mack Hollins</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.2</b></span><span>HIT <b>1/8</b></span><span>MKT <b>42%</b></span><span>vs MAN <b>6.9</b></span><span>ZONE <b>9.5</b></span><span class="cov bad">COV ✗ +4%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Eli Raridon</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+500</b></span><span>PROJ <b>16%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>15%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Hunter Henry</b> <small>TE · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+425</b></span><span>PROJ <b>20%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>17%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>T.J. Hockenson</b> <small>TE · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+260</b></span><span>PROJ <b>22%</b></span><span>HIT <b>4/11</b></span><span>MKT <b>26%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Myles Price</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+850</b></span><span>PROJ <b>11%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Justin Jefferson</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+150</b></span><span>PROJ <b>35%</b></span><span>HIT <b>4/11</b></span><span>MKT <b>38%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Addison</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+295</b></span><span>PROJ <b>19%</b></span><span>HIT <b>1/8</b></span><span>MKT <b>22%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Aaron Jones</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+145</b></span><span>PROJ <b>42%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>38%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Mason</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+170</b></span><span>PROJ <b>39%</b></span><span>HIT <b>3/8</b></span><span>MKT <b>34%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Rhamondre Stevenson</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+100</b></span><span>PROJ <b>50%</b></span><span>HIT <b>5/12</b></span><span>MKT <b>45%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Aaron Jones</b> <small>RB · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>34.5</b></span><span>PROJ <b>69.8</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Addison</b> <small>WR · MIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>38.5</b></span><span>PROJ <b>37.3</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>8.9</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Corey Kiner</b> <small>RB · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>22.5</b></span><span>PROJ <b>27.0</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>DeMario Douglas</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>31.5</b></span><span>PROJ <b>41.1</b></span><span>vs MAN <b>8.5</b></span><span>ZONE <b>7.1</b></span><span class="cov ">COV -2%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Romeo Doubs</b> <small>WR · NE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>23.5</b></span><span>PROJ <b>34.9</b></span><span>vs MAN <b>8.3</b></span><span>ZONE <b>8.2</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+      </div>
+    </article></div>
+  </section>
+  <section class="day" data-day="SUN">
+    <div class="dayhead"><h2>SUNDAY, DECEMBER 13</h2><span>13 GAMES</span></div>
+    <div class="grid">
+    <article class="card b-none" data-day="SUN" data-play="0" data-rank="0">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Huntington Bank Field</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#A71930;color:#fff">ATL</span>
+        <div class="tname"><b>Falcons</b><small>3-9 · Andy Dalton</small></div>
+        <div class="proj">17.5</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#FF3C00;color:#000">CLE</span>
+        <div class="tname"><b>Browns</b><small>7-5 · Shedeur Sanders</small></div>
+        <div class="proj">21.9</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>ATL 37%</span><span class="cap">WIN PROB</span><span>CLE 63%</span></div>
+        <div class="wpbar"><i style="width:37.0%;background:#A71930"></i><i style="width:63.0%;background:#FF3C00"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>CLE -4.5</span></div>
+          <div><small>MODEL</small><span>CLE -4.5</span></div>
+          <div class="edge "><small>EDGE</small><span>0.0</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>36.5</span></div>
+          <div><small>MODEL</small><span>39.4</span></div>
+          <div class="edge "><small>EDGE</small><span>2.9</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>ATL +203</b><span>+4.7% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">ATL PASS O <em>vs</em> CLE D</span>
+            <span class="sbar"><i class="neg" style="width:30.6%"></i></span>
+            <span class="sval neg">-0.18</span></div>
+          <div class="srow"><span class="slab">ATL RUSH O <em>vs</em> CLE D</span>
+            <span class="sbar"><i class="pos" style="width:12.6%"></i></span>
+            <span class="sval pos">+0.08</span></div>
+          <div class="srow"><span class="slab">CLE PASS O <em>vs</em> ATL D</span>
+            <span class="sbar"><i class="pos" style="width:1.4%"></i></span>
+            <span class="sval pos">+0.01</span></div>
+          <div class="srow"><span class="slab">CLE RUSH O <em>vs</em> ATL D</span>
+            <span class="sbar"><i class="neg" style="width:3.7%"></i></span>
+            <span class="sval neg">-0.02</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>ATL D</b><span>MAN 33% · C1 · PRESS 31% · BLITZ 27%</span></div><div class="dline"><b>CLE D</b><span>MAN 41% · C1 · PRESS 35% · BLITZ 28%</span></div></div>
+      <div class="chips"><span class="chip">ATL QB CHANGE</span><span class="chip">CLE QB CHANGE</span><span class="chip">47°F · 13 MPH · RAIN 72%</span><span class="chip inj">OUT: Michael Penix</span><span class="chip inj">OUT: Deshaun Watson</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 3<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Bijan Robinson</b> <small>RB · ATL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-135</b></span><span>PROJ <b>52%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>55%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Drake London</b> <small>WR · ATL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+235</b></span><span>PROJ <b>33%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Quinshon Judkins</b> <small>RB · CLE</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+110</b></span><span>PROJ <b>49%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>43%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-hammer" data-day="SUN" data-play="1" data-rank="3">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Hard Rock Stadium</span></header>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#0B162A;color:#fff">CHI</span>
+        <div class="tname"><b>Bears</b><small>10-2 · Caleb Williams</small></div>
+        <div class="proj">22.8</div>
+      </div>
+      
+      <div class="team ">
+        <span class="badge" style="background:#008E97;color:#fff">MIA</span>
+        <div class="tname"><b>Dolphins</b><small>1-11 · Kyle McCord</small></div>
+        <div class="proj">13.7</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>CHI 75%</span><span class="cap">WIN PROB</span><span>MIA 25%</span></div>
+        <div class="wpbar"><i style="width:75.1%;background:#0B162A"></i><i style="width:24.9%;background:#008E97"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>CHI -16.5</span></div>
+          <div><small>MODEL</small><span>CHI -9.1</span></div>
+          <div class="edge hot"><small>EDGE</small><span>7.4</span></div>
+        </div>
+        <div class="pick t-hammer"><span class="tier">HAMMER</span>MIA +16.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>43.5</span></div>
+          <div><small>MODEL</small><span>36.4</span></div>
+          <div class="edge hot"><small>EDGE</small><span>7.1</span></div>
+        </div>
+        <div class="pick t-hammer"><span class="tier">HAMMER</span>UNDER 43.5</div>
+      </div>
+      <div class="ml">ML VALUE <b>MIA +1233</b><span>+17.5% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">CHI PASS O <em>vs</em> MIA D</span>
+            <span class="sbar"><i class="pos" style="width:18.0%"></i></span>
+            <span class="sval pos">+0.11</span></div>
+          <div class="srow"><span class="slab">CHI RUSH O <em>vs</em> MIA D</span>
+            <span class="sbar"><i class="pos" style="width:10.0%"></i></span>
+            <span class="sval pos">+0.06</span></div>
+          <div class="srow"><span class="slab">MIA PASS O <em>vs</em> CHI D</span>
+            <span class="sbar"><i class="neg" style="width:30.9%"></i></span>
+            <span class="sval neg">-0.19</span></div>
+          <div class="srow"><span class="slab">MIA RUSH O <em>vs</em> CHI D</span>
+            <span class="sbar"><i class="pos" style="width:7.8%"></i></span>
+            <span class="sval pos">+0.05</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>CHI D</b><span>MAN 43% · C1 · PRESS 27% · BLITZ 35%</span></div><div class="dline"><b>MIA D</b><span>MAN 27% · C2 · PRESS 27% · BLITZ 22%</span></div></div>
+      <div class="chips"><span class="chip">MIA QB CHANGE</span><span class="chip">💨 78°F · 18 MPH · RAIN 40%</span><span class="chip inj">OUT: Colston Loveland</span><span class="chip inj">OUT: Malik Willis</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 10<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Caleb Williams</b> <small>QB · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+700</b></span><span>PROJ <b>14%</b></span><span>HIT <b>1/9</b></span><span>MKT <b>10%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Caleb Douglas</b> <small>WR · MIA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+280</b></span><span>PROJ <b>23%</b></span><span>HIT <b>1/9</b></span><span>MKT <b>24%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Greg Dulcich</b> <small>TE · MIA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>16%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Sam Roush</b> <small>TE · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+235</b></span><span>PROJ <b>13%</b></span><span>HIT <b>0/9</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Luther Burden III</b> <small>WR · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+170</b></span><span>PROJ <b>24%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>34%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Chris Bell</b> <small>WR · MIA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+475</b></span><span>PROJ <b>14%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Rome Odunze</b> <small>WR · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+150</b></span><span>PROJ <b>30%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>37%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Ollie Gordon II</b> <small>RB · MIA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+135</b></span><span>PROJ <b>36%</b></span><span>HIT <b>4/11</b></span><span>MKT <b>39%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Kyle Monangai</b> <small>RB · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-110</b></span><span>PROJ <b>34%</b></span><span>HIT <b>3/7</b></span><span>MKT <b>49%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>D&#x27;Andre Swift</b> <small>RB · CHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-175</b></span><span>PROJ <b>43%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>60%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-lean" data-day="SUN" data-play="1" data-rank="1">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>MetLife Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#FB4F14;color:#000">DEN</span>
+        <div class="tname"><b>Broncos</b><small>9-3 · Bo Nix</small></div>
+        <div class="proj">21.7</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#125740;color:#fff">NYJ</span>
+        <div class="tname"><b>Jets</b><small>4-8 · Geno Smith</small></div>
+        <div class="proj">22.4</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>DEN 48%</span><span class="cap">WIN PROB</span><span>NYJ 52%</span></div>
+        <div class="wpbar"><i style="width:48.0%;background:#FB4F14"></i><i style="width:52.0%;background:#125740"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>DEN -2.5</span></div>
+          <div><small>MODEL</small><span>NYJ -0.7</span></div>
+          <div class="edge hot"><small>EDGE</small><span>3.2</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>NYJ +2.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>42.5</span></div>
+          <div><small>MODEL</small><span>44.2</span></div>
+          <div class="edge "><small>EDGE</small><span>1.7</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>NYJ +150</b><span>+12.4% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">DEN PASS O <em>vs</em> NYJ D</span>
+            <span class="sbar"><i class="neg" style="width:0.2%"></i></span>
+            <span class="sval neg">-0.00</span></div>
+          <div class="srow"><span class="slab">DEN RUSH O <em>vs</em> NYJ D</span>
+            <span class="sbar"><i class="pos" style="width:8.2%"></i></span>
+            <span class="sval pos">+0.05</span></div>
+          <div class="srow"><span class="slab">NYJ PASS O <em>vs</em> DEN D</span>
+            <span class="sbar"><i class="neg" style="width:1.7%"></i></span>
+            <span class="sval neg">-0.01</span></div>
+          <div class="srow"><span class="slab">NYJ RUSH O <em>vs</em> DEN D</span>
+            <span class="sbar"><i class="pos" style="width:4.8%"></i></span>
+            <span class="sval pos">+0.03</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>DEN D</b><span>MAN 44% · C1 · PRESS 34% · BLITZ 35%</span></div><div class="dline"><b>NYJ D</b><span>MAN 40% · C1 · PRESS 24% · BLITZ 35%</span></div></div>
+      <div class="chips"><span class="chip">NYJ OFF BYE</span><span class="chip">51°F · 6 MPH</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 6<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jonah Coleman</b> <small>RB · DEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-155</b></span><span>PROJ <b>53%</b></span><span>HIT <b>5/8</b></span><span>MKT <b>59%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Garrett Wilson</b> <small>WR · NYJ</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+230</b></span><span>PROJ <b>35%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>28%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jaylen Waddle</b> <small>WR · DEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+255</b></span><span>PROJ <b>21%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>25%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Braelon Allen</b> <small>RB · NYJ</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+185</b></span><span>PROJ <b>46%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>32%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>RJ Harvey</b> <small>RB · DEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+230</b></span><span>PROJ <b>23%</b></span><span>HIT <b>3/7</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Breece Hall</b> <small>RB · NYJ</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+120</b></span><span>PROJ <b>39%</b></span><span>HIT <b>2/7</b></span><span>MKT <b>41%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-none" data-day="SUN" data-play="0" data-rank="0">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Northwest Stadium</span></header>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#03202F;color:#fff">HOU</span>
+        <div class="tname"><b>Texans</b><small>5-7 · C.J. Stroud</small></div>
+        <div class="proj">22.7</div>
+      </div>
+      
+      <div class="team ">
+        <span class="badge" style="background:#5A1414;color:#FFB612">WAS</span>
+        <div class="tname"><b>Commanders</b><small>5-6-1 · Jayden Daniels</small></div>
+        <div class="proj">21.9</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>HOU 53%</span><span class="cap">WIN PROB</span><span>WAS 47%</span></div>
+        <div class="wpbar"><i style="width:52.6%;background:#03202F"></i><i style="width:47.4%;background:#5A1414"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>HOU -2.5</span></div>
+          <div><small>MODEL</small><span>HOU -0.9</span></div>
+          <div class="edge "><small>EDGE</small><span>1.6</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>44.5</span></div>
+          <div><small>MODEL</small><span>44.6</span></div>
+          <div class="edge "><small>EDGE</small><span>0.1</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>WAS +130</b><span>+4.8% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">HOU PASS O <em>vs</em> WAS D</span>
+            <span class="sbar"><i class="pos" style="width:12.2%"></i></span>
+            <span class="sval pos">+0.07</span></div>
+          <div class="srow"><span class="slab">HOU RUSH O <em>vs</em> WAS D</span>
+            <span class="sbar"><i class="pos" style="width:2.8%"></i></span>
+            <span class="sval pos">+0.02</span></div>
+          <div class="srow"><span class="slab">WAS PASS O <em>vs</em> HOU D</span>
+            <span class="sbar"><i class="neg" style="width:8.6%"></i></span>
+            <span class="sval neg">-0.05</span></div>
+          <div class="srow"><span class="slab">WAS RUSH O <em>vs</em> HOU D</span>
+            <span class="sbar"><i class="pos" style="width:6.7%"></i></span>
+            <span class="sval pos">+0.04</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>HOU D</b><span>MAN 31% · C1 · PRESS 30% · BLITZ 25%</span></div><div class="dline"><b>WAS D</b><span>MAN 31% · C1 · PRESS 31% · BLITZ 44%</span></div></div>
+      <div class="chips"><span class="chip">54°F · 8 MPH</span><span class="chip inj">OUT: Antonio Williams</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 4<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Nico Collins</b> <small>WR · HOU</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+190</b></span><span>PROJ <b>38%</b></span><span>HIT <b>5/10</b></span><span>MKT <b>33%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Stefon Diggs</b> <small>WR · WAS</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+225</b></span><span>PROJ <b>30%</b></span><span>HIT <b>5/11</b></span><span>MKT <b>28%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jacory Croskey-Merritt</b> <small>RB · WAS</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+100</b></span><span>PROJ <b>44%</b></span><span>HIT <b>5/8</b></span><span>MKT <b>47%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>David Montgomery</b> <small>RB · HOU</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+110</b></span><span>PROJ <b>30%</b></span><span>HIT <b>1/8</b></span><span>MKT <b>43%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-none" data-day="SUN" data-play="0" data-rank="0">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Lincoln Financial Field</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#002C5F;color:#fff">IND</span>
+        <div class="tname"><b>Colts</b><small>3-9 · Daniel Jones</small></div>
+        <div class="proj">20.5</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#004C54;color:#fff">PHI</span>
+        <div class="tname"><b>Eagles</b><small>4-8 · Tanner McKee</small></div>
+        <div class="proj">22.3</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>IND 44%</span><span class="cap">WIN PROB</span><span>PHI 56%</span></div>
+        <div class="wpbar"><i style="width:44.5%;background:#002C5F"></i><i style="width:55.5%;background:#004C54"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>PHI -2.5</span></div>
+          <div><small>MODEL</small><span>PHI -1.9</span></div>
+          <div class="edge "><small>EDGE</small><span>0.6</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>41.5</span></div>
+          <div><small>MODEL</small><span>42.8</span></div>
+          <div class="edge "><small>EDGE</small><span>1.3</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>IND +147</b><span>+4.2% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">IND PASS O <em>vs</em> PHI D</span>
+            <span class="sbar"><i class="neg" style="width:19.0%"></i></span>
+            <span class="sval neg">-0.11</span></div>
+          <div class="srow"><span class="slab">IND RUSH O <em>vs</em> PHI D</span>
+            <span class="sbar"><i class="pos" style="width:15.2%"></i></span>
+            <span class="sval pos">+0.09</span></div>
+          <div class="srow"><span class="slab">PHI PASS O <em>vs</em> IND D</span>
+            <span class="sbar"><i class="neg" style="width:12.1%"></i></span>
+            <span class="sval neg">-0.07</span></div>
+          <div class="srow"><span class="slab">PHI RUSH O <em>vs</em> IND D</span>
+            <span class="sbar"><i class="pos" style="width:6.4%"></i></span>
+            <span class="sval pos">+0.04</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>IND D</b><span>MAN 36% · C3 · PRESS 29% · BLITZ 21%</span></div><div class="dline"><b>PHI D</b><span>MAN 44% · C1 · PRESS 32% · BLITZ 24%</span></div></div>
+      <div class="chips"><span class="chip">IND OFF BYE</span><span class="chip">54°F · 7 MPH</span><span class="chip inj">OUT: Jalen Hurts</span><span class="chip inj">OUT: Tank Bigsby</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 5<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Saquon Barkley</b> <small>RB · PHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-105</b></span><span>PROJ <b>50%</b></span><span>HIT <b>5/10</b></span><span>MKT <b>49%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Anthony Richardson</b> <small>QB · IND</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+255</b></span><span>PROJ <b>23%</b></span><span>HIT <b>1/3</b></span><span>MKT <b>25%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Tyler Warren</b> <small>TE · IND</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+270</b></span><span>PROJ <b>26%</b></span><span>HIT <b>3/10</b></span><span>MKT <b>24%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>DeVonta Smith</b> <small>WR · PHI</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+135</b></span><span>PROJ <b>38%</b></span><span>HIT <b>4/7</b></span><span>MKT <b>39%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jonathan Taylor</b> <small>RB · IND</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-135</b></span><span>PROJ <b>52%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>54%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-lean" data-day="SUN" data-play="1" data-rank="1">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Paycor Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#E31837;color:#fff">KC</span>
+        <div class="tname"><b>Chiefs</b><small>9-3 · Patrick Mahomes</small></div>
+        <div class="proj">24.5</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#FB4F14;color:#000">CIN</span>
+        <div class="tname"><b>Bengals</b><small>8-4 · Joe Burrow</small></div>
+        <div class="proj">26.1</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>KC 45%</span><span class="cap">WIN PROB</span><span>CIN 55%</span></div>
+        <div class="wpbar"><i style="width:45.2%;background:#E31837"></i><i style="width:54.8%;background:#FB4F14"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>KC -2.5</span></div>
+          <div><small>MODEL</small><span>CIN -1.6</span></div>
+          <div class="edge hot"><small>EDGE</small><span>4.1</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>CIN +2.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>47.5</span></div>
+          <div><small>MODEL</small><span>50.7</span></div>
+          <div class="edge "><small>EDGE</small><span>3.2</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>CIN +135</b><span>+12.7% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">KC PASS O <em>vs</em> CIN D</span>
+            <span class="sbar"><i class="pos" style="width:14.9%"></i></span>
+            <span class="sval pos">+0.09</span></div>
+          <div class="srow"><span class="slab">KC RUSH O <em>vs</em> CIN D</span>
+            <span class="sbar"><i class="pos" style="width:20.2%"></i></span>
+            <span class="sval pos">+0.12</span></div>
+          <div class="srow"><span class="slab">CIN PASS O <em>vs</em> KC D</span>
+            <span class="sbar"><i class="pos" style="width:8.4%"></i></span>
+            <span class="sval pos">+0.05</span></div>
+          <div class="srow"><span class="slab">CIN RUSH O <em>vs</em> KC D</span>
+            <span class="sbar"><i class="pos" style="width:0.4%"></i></span>
+            <span class="sval pos">+0.00</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>KC D</b><span>MAN 36% · C2 · PRESS 33% · BLITZ 27%</span></div><div class="dline"><b>CIN D</b><span>MAN 36% · C3 · PRESS 30% · BLITZ 18%</span></div></div>
+      <div class="chips"><span class="chip">48°F · 4 MPH · RAIN 82%</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 44 <em>10 PLAYS</em><span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class="on" data-pm="plays">PLAYS · 10</button><button data-pm="all">ALL</button><button data-pm="pass_yds">PASS</button><button data-pm="rush_yds">RUSH</button><button data-pm="rec_yds">REC YDS</button><button data-pm="receptions">REC</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Patrick Mahomes</b> <small>QB · KC</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>U 264.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>264.5</b></span><span>PROJ <b>219.6</b></span><span>HIT <b>6/12</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+8.8</b></span><span>EV <b>+17%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="1">
+            <div class="pl"><b>Emmett Johnson</b> <small>RB · KC</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 13.5 <small>DK -112</small></span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>13.5</b></span><span>PROJ <b>30.9</b></span><span>HIT <b>8/12</b></span><span>MKT <b>49%</b></span><span>EDGE <b>+6.4</b></span><span>EV <b>+12%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="1">
+            <div class="pl"><b>Chase Brown</b> <small>RB · CIN</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 33.5 <small>DK -111</small></span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>33.5</b></span><span>PROJ <b>53.2</b></span><span>HIT <b>8/12</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+5.9</b></span><span>EV <b>+11%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Ja&#x27;Marr Chase</b> <small>WR · CIN</small></div>
+            <span class="ptier t-play"><i>PLAY</i>U 7.5 <small>DK -121</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>7.5</b></span><span>PROJ <b>6.6</b></span><span>HIT <b>7/12</b></span><span>MKT <b>52%</b></span><span>EDGE <b>+4.8</b></span><span>EV <b>+9%</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>9.4</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Xavier Worthy</b> <small>WR · KC</small></div>
+            <span class="ptier t-play"><i>PLAY</i>O 2.5 <small>DK +140</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.0</b></span><span>HIT <b>8/12</b></span><span>MKT <b>38%</b></span><span>EDGE <b>+4.2</b></span><span>EV <b>+10%</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>7.7</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Joe Burrow</b> <small>QB · CIN</small></div>
+            <span class="ptier t-play"><i>PLAY</i>U 275.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>275.5</b></span><span>PROJ <b>253.8</b></span><span>HIT <b>5/12</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+4.2</b></span><span>EV <b>+8%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="1">
+            <div class="pl"><b>Kenneth Walker III</b> <small>RB · KC</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 21.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>21.5</b></span><span>PROJ <b>19.9</b></span><span>HIT <b>6/9</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+3.9</b></span><span>EV <b>+7%</b></span><span>vs MAN <b>7.9</b></span><span>ZONE <b>6.6</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-lotto="1">
+            <div class="pl"><b>Noah Gray</b> <small>TE · KC</small></div>
+            <span class="ptier t-lotto"><i>🎰 LOTTO</i>YES <small>+800</small></span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>16%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-lotto="1">
+            <div class="pl"><b>Joe Burrow</b> <small>QB · CIN</small></div>
+            <span class="ptier t-lotto"><i>🎰 LOTTO</i>YES <small>+800</small></span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>17%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-lotto="1">
+            <div class="pl"><b>Drew Sample</b> <small>TE · CIN</small></div>
+            <span class="ptier t-lotto"><i>🎰 LOTTO</i>YES <small>+750</small></span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+750</b></span><span>PROJ <b>15%</b></span><span>HIT <b>2/8</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Emmett Johnson</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>19.5</b></span><span>PROJ <b>18.6</b></span><span>HIT <b>5/12</b></span><span>MKT <b>49%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Chase Brown</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>25.5</b></span><span>PROJ <b>23.7</b></span><span>HIT <b>7/12</b></span><span>MKT <b>51%</b></span><span>vs MAN <b>6.7</b></span><span>ZONE <b>5.0</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Ja&#x27;Marr Chase</b> <small>WR · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>89.5</b></span><span>PROJ <b>80.6</b></span><span>HIT <b>7/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>9.4</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Downs</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>44.5</b></span><span>PROJ <b>41.4</b></span><span>HIT <b>7/13</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>6.6</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Xavier Worthy</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>21.5</b></span><span>PROJ <b>34.2</b></span><span>HIT <b>6/12</b></span><span>MKT <b>49%</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>7.7</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Travis Kelce</b> <small>TE · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>42.5</b></span><span>PROJ <b>55.7</b></span><span>HIT <b>9/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>6.9</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Chase Brown</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>3.6</b></span><span>HIT <b>5/12</b></span><span>MKT <b>47%</b></span><span>vs MAN <b>6.7</b></span><span>ZONE <b>5.0</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Samaje Perine</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>32.5</b></span><span>PROJ <b>34.1</b></span><span>HIT <b>9/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Emmett Johnson</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>2.4</b></span><span>HIT <b>7/12</b></span><span>MKT <b>49%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Downs</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>4.5</b></span><span>PROJ <b>4.0</b></span><span>HIT <b>10/13</b></span><span>MKT <b>59%</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>6.6</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Kenneth Walker III</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.0</b></span><span>HIT <b>3/9</b></span><span>MKT <b>43%</b></span><span>vs MAN <b>7.9</b></span><span>ZONE <b>6.6</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jaydn Ott</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2800</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/4</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Travis Kelce</b> <small>TE · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>4.5</b></span><span>PROJ <b>4.2</b></span><span>HIT <b>9/12</b></span><span>MKT <b>58%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>6.9</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tahj Brooks</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+4500</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/10</b></span><span>MKT <b>2%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jake Briningstool</b> <small>TE · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2500</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/9</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Patrick Mahomes</b> <small>QB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>11.5</b></span><span>PROJ <b>13.8</b></span><span>HIT <b>6/12</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Andrew Armstrong</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2200</b></span><span>PROJ <b>11%</b></span><span>HIT <b>1/8</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Patrick Mahomes</b> <small>QB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>14%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>10%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Travis Kelce</b> <small>TE · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+225</b></span><span>PROJ <b>32%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>29%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Samaje Perine</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+250</b></span><span>PROJ <b>28%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Kenneth Walker III</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>80.5</b></span><span>PROJ <b>89.6</b></span><span>HIT <b>5/9</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Downs</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+265</b></span><span>PROJ <b>23%</b></span><span>HIT <b>2/13</b></span><span>MKT <b>25%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Rashee Rice</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>4.3</b></span><span>HIT <b>2/9</b></span><span>MKT <b>43%</b></span><span>vs MAN <b>5.5</b></span><span>ZONE <b>9.3</b></span><span class="cov ">COV -2%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Rashee Rice</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>41.5</b></span><span>PROJ <b>47.2</b></span><span>HIT <b>2/9</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>5.5</b></span><span>ZONE <b>9.3</b></span><span class="cov ">COV -2%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Emmett Johnson</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+285</b></span><span>PROJ <b>28%</b></span><span>HIT <b>5/12</b></span><span>MKT <b>23%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Cyrus Allen</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+950</b></span><span>PROJ <b>11%</b></span><span>HIT <b>1/10</b></span><span>MKT <b>7%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Rashee Rice</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+205</b></span><span>PROJ <b>26%</b></span><span>HIT <b>2/9</b></span><span>MKT <b>29%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tee Higgins</b> <small>WR · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+155</b></span><span>PROJ <b>40%</b></span><span>HIT <b>5/10</b></span><span>MKT <b>35%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kenneth Walker III</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-185</b></span><span>PROJ <b>53%</b></span><span>HIT <b>6/9</b></span><span>MKT <b>61%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Chase Brown</b> <small>RB · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+165</b></span><span>PROJ <b>36%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>33%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Ja&#x27;Marr Chase</b> <small>WR · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-115</b></span><span>PROJ <b>41%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>48%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Xavier Worthy</b> <small>WR · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+360</b></span><span>PROJ <b>25%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>15%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Mike Gesicki</b> <small>TE · CIN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+270</b></span><span>PROJ <b>20%</b></span><span>HIT <b>6/11</b></span><span>MKT <b>17%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Brashard Smith</b> <small>RB · KC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-3233</b></span><span>PROJ <b>9%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-lean" data-day="SUN" data-play="1" data-rank="1">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Bank of America Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#D3BC8D;color:#000">NO</span>
+        <div class="tname"><b>Saints</b><small>3-9 · Spencer Rattler</small></div>
+        <div class="proj">19.6</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#0085CA;color:#fff">CAR</span>
+        <div class="tname"><b>Panthers</b><small>6-6 · Bryce Young</small></div>
+        <div class="proj">28.1</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>NO 26%</span><span class="cap">WIN PROB</span><span>CAR 74%</span></div>
+        <div class="wpbar"><i style="width:26.2%;background:#D3BC8D"></i><i style="width:73.8%;background:#0085CA"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>CAR -5.5</span></div>
+          <div><small>MODEL</small><span>CAR -8.6</span></div>
+          <div class="edge hot"><small>EDGE</small><span>3.1</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>CAR -5.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>45.5</span></div>
+          <div><small>MODEL</small><span>47.7</span></div>
+          <div class="edge "><small>EDGE</small><span>2.2</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">NO PASS O <em>vs</em> CAR D</span>
+            <span class="sbar"><i class="neg" style="width:7.5%"></i></span>
+            <span class="sval neg">-0.04</span></div>
+          <div class="srow"><span class="slab">NO RUSH O <em>vs</em> CAR D</span>
+            <span class="sbar"><i class="pos" style="width:0.5%"></i></span>
+            <span class="sval pos">+0.00</span></div>
+          <div class="srow"><span class="slab">CAR PASS O <em>vs</em> NO D</span>
+            <span class="sbar"><i class="pos" style="width:6.6%"></i></span>
+            <span class="sval pos">+0.04</span></div>
+          <div class="srow"><span class="slab">CAR RUSH O <em>vs</em> NO D</span>
+            <span class="sbar"><i class="pos" style="width:18.6%"></i></span>
+            <span class="sval pos">+0.11</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>NO D</b><span>MAN 22% · C3 · PRESS 28% · BLITZ 36%</span></div><div class="dline"><b>CAR D</b><span>MAN 21% · C3 · PRESS 21% · BLITZ 28%</span></div></div>
+      <div class="chips"><span class="chip">NO QB CHANGE</span><span class="chip">56°F · 6 MPH</span><span class="chip">DIVISION</span><span class="chip inj">OUT: Tyler Shough</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 6<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Chuba Hubbard</b> <small>RB · CAR</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-190</b></span><span>PROJ <b>50%</b></span><span>HIT <b>8/12</b></span><span>MKT <b>63%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jordyn Tyson</b> <small>WR · NO</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+290</b></span><span>PROJ <b>20%</b></span><span>HIT <b>0/5</b></span><span>MKT <b>23%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Tetairoa McMillan</b> <small>WR · CAR</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+135</b></span><span>PROJ <b>36%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>39%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Chris Olave</b> <small>WR · NO</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+220</b></span><span>PROJ <b>34%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>28%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Travis Etienne</b> <small>RB · NO</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+125</b></span><span>PROJ <b>45%</b></span><span>HIT <b>0/7</b></span><span>MKT <b>41%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jalen Coker</b> <small>WR · CAR</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+205</b></span><span>PROJ <b>33%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>29%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-none" data-day="SUN" data-play="0" data-rank="0">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>M&amp;T Bank Stadium</span></header>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#D50A0A;color:#fff">TB</span>
+        <div class="tname"><b>Buccaneers</b><small>4-8 · Baker Mayfield</small></div>
+        <div class="proj">20.8</div>
+      </div>
+      
+      <div class="team ">
+        <span class="badge" style="background:#241773;color:#fff">BAL</span>
+        <div class="tname"><b>Ravens</b><small>4-8 · Tyler Huntley</small></div>
+        <div class="proj">20.7</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>TB 50%</span><span class="cap">WIN PROB</span><span>BAL 50%</span></div>
+        <div class="wpbar"><i style="width:50.4%;background:#D50A0A"></i><i style="width:49.6%;background:#241773"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>BAL -2.5</span></div>
+          <div><small>MODEL</small><span>TB -0.1</span></div>
+          <div class="edge "><small>EDGE</small><span>2.6</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>43.5</span></div>
+          <div><small>MODEL</small><span>41.5</span></div>
+          <div class="edge "><small>EDGE</small><span>2.0</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>TB +117</b><span>+5.2% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">TB PASS O <em>vs</em> BAL D</span>
+            <span class="sbar"><i class="neg" style="width:17.4%"></i></span>
+            <span class="sval neg">-0.10</span></div>
+          <div class="srow"><span class="slab">TB RUSH O <em>vs</em> BAL D</span>
+            <span class="sbar"><i class="pos" style="width:13.5%"></i></span>
+            <span class="sval pos">+0.08</span></div>
+          <div class="srow"><span class="slab">BAL PASS O <em>vs</em> TB D</span>
+            <span class="sbar"><i class="neg" style="width:16.5%"></i></span>
+            <span class="sval neg">-0.10</span></div>
+          <div class="srow"><span class="slab">BAL RUSH O <em>vs</em> TB D</span>
+            <span class="sbar"><i class="pos" style="width:11.6%"></i></span>
+            <span class="sval pos">+0.07</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>TB D</b><span>MAN 29% · C3 · PRESS 34% · BLITZ 41%</span></div><div class="dline"><b>BAL D</b><span>MAN 32% · C3 · PRESS 28% · BLITZ 32%</span></div></div>
+      <div class="chips"><span class="chip">BAL OFF BYE</span><span class="chip">55°F · 8 MPH</span><span class="chip inj">OUT: Kenny Gainwell</span><span class="chip inj">OUT: Lamar Jackson</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 9<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Derrick Henry</b> <small>RB · BAL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-125</b></span><span>PROJ <b>54%</b></span><span>HIT <b>8/12</b></span><span>MKT <b>54%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Bucky Irving</b> <small>RB · TB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-160</b></span><span>PROJ <b>55%</b></span><span>HIT <b>8/12</b></span><span>MKT <b>60%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Chris Godwin Jr.</b> <small>WR · TB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+350</b></span><span>PROJ <b>18%</b></span><span>HIT <b>0/12</b></span><span>MKT <b>19%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Mark Andrews</b> <small>TE · BAL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+290</b></span><span>PROJ <b>20%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>23%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Rashod Bateman</b> <small>WR · BAL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+340</b></span><span>PROJ <b>18%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>20%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Cade Otton</b> <small>TE · TB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+295</b></span><span>PROJ <b>22%</b></span><span>HIT <b>0/11</b></span><span>MKT <b>22%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Emeka Egbuka</b> <small>WR · TB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+210</b></span><span>PROJ <b>27%</b></span><span>HIT <b>4/10</b></span><span>MKT <b>29%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Justice Hill</b> <small>RB · BAL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+220</b></span><span>PROJ <b>21%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>28%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Zay Flowers</b> <small>WR · BAL</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+135</b></span><span>PROJ <b>37%</b></span><span>HIT <b>4/11</b></span><span>MKT <b>39%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-none" data-day="SUN" data-play="0" data-rank="0">
+      <header class="meta"><span>SUN · 1:00 PM ET</span><span>Ford Field</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#0C2340;color:#4B92DB">TEN</span>
+        <div class="tname"><b>Titans</b><small>2-10 · Cam Ward</small></div>
+        <div class="proj">20.1</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#0076B6;color:#fff">DET</span>
+        <div class="tname"><b>Lions</b><small>9-3 · Jared Goff</small></div>
+        <div class="proj">31.3</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>TEN 20%</span><span class="cap">WIN PROB</span><span>DET 80%</span></div>
+        <div class="wpbar"><i style="width:20.2%;background:#0C2340"></i><i style="width:79.8%;background:#0076B6"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>DET -8.5</span></div>
+          <div><small>MODEL</small><span>DET -11.2</span></div>
+          <div class="edge "><small>EDGE</small><span>2.7</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>54.5</span></div>
+          <div><small>MODEL</small><span>51.5</span></div>
+          <div class="edge "><small>EDGE</small><span>3.0</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">TEN PASS O <em>vs</em> DET D</span>
+            <span class="sbar"><i class="neg" style="width:4.7%"></i></span>
+            <span class="sval neg">-0.03</span></div>
+          <div class="srow"><span class="slab">TEN RUSH O <em>vs</em> DET D</span>
+            <span class="sbar"><i class="pos" style="width:11.5%"></i></span>
+            <span class="sval pos">+0.07</span></div>
+          <div class="srow"><span class="slab">DET PASS O <em>vs</em> TEN D</span>
+            <span class="sbar"><i class="pos" style="width:46.4%"></i></span>
+            <span class="sval pos">+0.28</span></div>
+          <div class="srow"><span class="slab">DET RUSH O <em>vs</em> TEN D</span>
+            <span class="sbar"><i class="pos" style="width:20.1%"></i></span>
+            <span class="sval pos">+0.12</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>TEN D</b><span>MAN 26% · C2 · PRESS 30% · BLITZ 25%</span></div><div class="dline"><b>DET D</b><span>MAN 41% · C1 · PRESS 30% · BLITZ 28%</span></div></div>
+      <div class="chips"><span class="chip">DOME</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 6<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Carnell Tate</b> <small>WR · TEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+155</b></span><span>PROJ <b>33%</b></span><span>HIT <b>3/10</b></span><span>MKT <b>37%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Amon-Ra St. Brown</b> <small>WR · DET</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-140</b></span><span>PROJ <b>40%</b></span><span>HIT <b>5/12</b></span><span>MKT <b>55%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jameson Williams</b> <small>WR · DET</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+165</b></span><span>PROJ <b>30%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>35%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Tony Pollard</b> <small>RB · TEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-170</b></span><span>PROJ <b>50%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>60%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Elic Ayomanor</b> <small>WR · TEN</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+275</b></span><span>PROJ <b>17%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>23%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Sam LaPorta</b> <small>TE · DET</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+120</b></span><span>PROJ <b>28%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>41%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-play" data-day="SUN" data-play="1" data-rank="2">
+      <header class="meta"><span>SUN · 4:05 PM ET</span><span>Allegiant Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#0080C6;color:#fff">LAC</span>
+        <div class="tname"><b>Chargers</b><small>1-11 · Justin Herbert</small></div>
+        <div class="proj">17.5</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#000000;color:#A5ACAF">LV</span>
+        <div class="tname"><b>Raiders</b><small>5-7 · Kirk Cousins</small></div>
+        <div class="proj">26.5</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>LAC 25%</span><span class="cap">WIN PROB</span><span>LV 75%</span></div>
+        <div class="wpbar"><i style="width:25.2%;background:#0080C6"></i><i style="width:74.8%;background:#000000"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>LV -3.5</span></div>
+          <div><small>MODEL</small><span>LV -9.0</span></div>
+          <div class="edge hot"><small>EDGE</small><span>5.5</span></div>
+        </div>
+        <div class="pick t-play"><span class="tier">PLAY</span>LV -3.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>44.5</span></div>
+          <div><small>MODEL</small><span>44.1</span></div>
+          <div class="edge "><small>EDGE</small><span>0.4</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      <div class="ml">ML VALUE <b>LV -170</b><span>+12.5% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">LAC PASS O <em>vs</em> LV D</span>
+            <span class="sbar"><i class="neg" style="width:11.6%"></i></span>
+            <span class="sval neg">-0.07</span></div>
+          <div class="srow"><span class="slab">LAC RUSH O <em>vs</em> LV D</span>
+            <span class="sbar"><i class="pos" style="width:0.5%"></i></span>
+            <span class="sval pos">+0.00</span></div>
+          <div class="srow"><span class="slab">LV PASS O <em>vs</em> LAC D</span>
+            <span class="sbar"><i class="pos" style="width:16.1%"></i></span>
+            <span class="sval pos">+0.10</span></div>
+          <div class="srow"><span class="slab">LV RUSH O <em>vs</em> LAC D</span>
+            <span class="sbar"><i class="neg" style="width:7.1%"></i></span>
+            <span class="sval neg">-0.04</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>LAC D</b><span>MAN 23% · C3 · PRESS 30% · BLITZ 25%</span></div><div class="dline"><b>LV D</b><span>MAN 20% · C3 · PRESS 27% · BLITZ 28%</span></div></div>
+      <div class="chips"><span class="chip">LV OFF BYE</span><span class="chip">DOME</span><span class="chip">DIVISION</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 4<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Ladd McConkey</b> <small>WR · LAC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+215</b></span><span>PROJ <b>25%</b></span><span>HIT <b>2/9</b></span><span>MKT <b>29%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Omarion Hampton</b> <small>RB · LAC</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-115</b></span><span>PROJ <b>50%</b></span><span>HIT <b>5/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Ashton Jeanty</b> <small>RB · LV</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-120</b></span><span>PROJ <b>40%</b></span><span>HIT <b>4/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Brock Bowers</b> <small>TE · LV</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+130</b></span><span>PROJ <b>26%</b></span><span>HIT <b>5/8</b></span><span>MKT <b>39%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-lean" data-day="SUN" data-play="1" data-rank="1">
+      <header class="meta"><span>SUN · 4:25 PM ET</span><span>Levi&#x27;s Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#003594;color:#FFD100">LA</span>
+        <div class="tname"><b>Rams</b><small>7-5 · Matthew Stafford</small></div>
+        <div class="proj">23.0</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#AA0000;color:#fff">SF</span>
+        <div class="tname"><b>49ers</b><small>11-1 · Brock Purdy</small></div>
+        <div class="proj">27.6</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>LA 36%</span><span class="cap">WIN PROB</span><span>SF 64%</span></div>
+        <div class="wpbar"><i style="width:36.5%;background:#003594"></i><i style="width:63.5%;background:#AA0000"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>SF -6.5</span></div>
+          <div><small>MODEL</small><span>SF -4.7</span></div>
+          <div class="edge "><small>EDGE</small><span>1.8</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>46.5</span></div>
+          <div><small>MODEL</small><span>50.6</span></div>
+          <div class="edge hot"><small>EDGE</small><span>4.1</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>OVER 46.5</div>
+      </div>
+      <div class="ml">ML VALUE <b>LA +228</b><span>+6.3% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">LA PASS O <em>vs</em> SF D</span>
+            <span class="sbar"><i class="pos" style="width:2.0%"></i></span>
+            <span class="sval pos">+0.01</span></div>
+          <div class="srow"><span class="slab">LA RUSH O <em>vs</em> SF D</span>
+            <span class="sbar"><i class="pos" style="width:7.6%"></i></span>
+            <span class="sval pos">+0.05</span></div>
+          <div class="srow"><span class="slab">SF PASS O <em>vs</em> LA D</span>
+            <span class="sbar"><i class="pos" style="width:16.3%"></i></span>
+            <span class="sval pos">+0.10</span></div>
+          <div class="srow"><span class="slab">SF RUSH O <em>vs</em> LA D</span>
+            <span class="sbar"><i class="pos" style="width:11.9%"></i></span>
+            <span class="sval pos">+0.07</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>LA D</b><span>MAN 26% · C3 · PRESS 32% · BLITZ 27%</span></div><div class="dline"><b>SF D</b><span>MAN 25% · C3 · PRESS 23% · BLITZ 30%</span></div></div>
+      <div class="chips"><span class="chip">57°F · 6 MPH</span><span class="chip">DIVISION</span><span class="chip inj">OUT: Davante Adams</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 56 <em>9 PLAYS</em><span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class="on" data-pm="plays">PLAYS · 9</button><button data-pm="all">ALL</button><button data-pm="pass_yds">PASS</button><button data-pm="rush_yds">RUSH</button><button data-pm="rec_yds">REC YDS</button><button data-pm="receptions">REC</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="rec_yds" data-play="1">
+            <div class="pl"><b>Konata Mumpfield</b> <small>WR · LA</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>U 49.5 <small>DK -111</small></span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>49.5</b></span><span>PROJ <b>35.3</b></span><span>HIT <b>8/11</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+9.2</b></span><span>EV <b>+17%</b></span><span>vs MAN <b>5.7</b></span><span>ZONE <b>6.4</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Kyren Williams</b> <small>RB · LA</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 2.5 <small>DK +111</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.4</b></span><span>HIT <b>7/12</b></span><span>MKT <b>47%</b></span><span>EDGE <b>+6.5</b></span><span>EV <b>+14%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>5.7</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Matthew Stafford</b> <small>QB · LA</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>O 199.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>199.5</b></span><span>PROJ <b>234.5</b></span><span>HIT <b>7/12</b></span><span>MKT <b>49%</b></span><span>EDGE <b>+6.4</b></span><span>EV <b>+12%</b></span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Brock Purdy</b> <small>QB · SF</small></div>
+            <span class="ptier t-hammer"><i>HAMMER</i>U 260.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>260.5</b></span><span>PROJ <b>225.5</b></span><span>HIT <b>5/11</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+6.1</b></span><span>EV <b>+12%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="1">
+            <div class="pl"><b>Max Klare</b> <small>TE · LA</small></div>
+            <span class="ptier t-play"><i>PLAY</i>O 9.5 <small>DK -110</small></span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>9.5</b></span><span>PROJ <b>21.9</b></span><span>HIT <b>1/1</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+5.1</b></span><span>EV <b>+10%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="1">
+            <div class="pl"><b>Tutu Atwell</b> <small>WR · LA</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>O 4.5 <small>DK -114</small></span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>4.5</b></span><span>PROJ <b>16.3</b></span><span>HIT <b>6/7</b></span><span>MKT <b>49%</b></span><span>EDGE <b>+3.9</b></span><span>EV <b>+7%</b></span><span>vs MAN <b>7.8</b></span><span>ZONE <b>9.7</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Tyler Higbee</b> <small>TE · LA</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>O 2.5 <small>DK -126</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.5</b></span><span>HIT <b>5/11</b></span><span>MKT <b>55%</b></span><span>EDGE <b>+3.4</b></span><span>EV <b>+6%</b></span><span>vs MAN <b>5.8</b></span><span>ZONE <b>9.0</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="1">
+            <div class="pl"><b>Blake Corum</b> <small>RB · LA</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 2.5 <small>DK -109</small></span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>2.3</b></span><span>HIT <b>10/12</b></span><span>MKT <b>49%</b></span><span>EDGE <b>+2.4</b></span><span>EV <b>+5%</b></span><span>vs MAN <b>7.1</b></span><span>ZONE <b>6.2</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-lotto="1">
+            <div class="pl"><b>Max Klare</b> <small>TE · LA</small></div>
+            <span class="ptier t-lotto"><i>🎰 LOTTO</i>YES <small>+650</small></span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+650</b></span><span>PROJ <b>19%</b></span><span>HIT <b>1/1</b></span><span>MKT <b>10%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Kyren Williams</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>26.5</b></span><span>PROJ <b>42.7</b></span><span>HIT <b>10/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Blake Corum</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>15.5</b></span><span>PROJ <b>17.5</b></span><span>HIT <b>8/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.1</b></span><span>ZONE <b>6.2</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Tyler Higbee</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>26.5</b></span><span>PROJ <b>38.1</b></span><span>HIT <b>4/11</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>5.8</b></span><span>ZONE <b>9.0</b></span><span class="cov ">COV +2%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Max Klare</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>1.5</b></span><span>PROJ <b>1.6</b></span><span>HIT <b>0/1</b></span><span>MKT <b>38%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Kyren Williams</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>13.5</b></span><span>PROJ <b>23.5</b></span><span>HIT <b>8/12</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.4</b></span><span>ZONE <b>5.7</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Tutu Atwell</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>0.5</b></span><span>PROJ <b>1.1</b></span><span>HIT <b>7/7</b></span><span>MKT <b>54%</b></span><span>vs MAN <b>7.8</b></span><span>ZONE <b>9.7</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Brock Purdy</b> <small>QB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+600</b></span><span>PROJ <b>17%</b></span><span>HIT <b>2/11</b></span><span>MKT <b>15%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Brayden Willis</b> <small>TE · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+5500</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/9</b></span><span>MKT <b>2%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Mike Evans</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>4.0</b></span><span>HIT <b>4/9</b></span><span>MKT <b>45%</b></span><span>vs MAN <b>7.9</b></span><span>ZONE <b>8.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Demarcus Robinson</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1300</b></span><span>PROJ <b>20%</b></span><span>HIT <b>1/3</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jacob Cowing</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2200</b></span><span>PROJ <b>12%</b></span><span>HIT <b>0/12</b></span><span>MKT <b>5%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>CJ Daniels</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>7.5</b></span><span>PROJ <b>16.3</b></span><span>HIT <b>1/2</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Xavier Smith</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>0.5</b></span><span>PROJ <b>1.4</b></span><span>HIT <b>2/6</b></span><span>MKT <b>64%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>9.8</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Brennan Presley</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3000</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/2</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Ronnie Rivers</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3000</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/4</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kaelon Black</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>22%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>15%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Christian McCaffrey</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>59.5</b></span><span>PROJ <b>71.6</b></span><span>HIT <b>7/12</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Colby Parkinson</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>2.5</b></span><span>PROJ <b>3.0</b></span><span>HIT <b>6/10</b></span><span>MKT <b>42%</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>7.5</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Christian McCaffrey</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>4.4</b></span><span>HIT <b>8/12</b></span><span>MKT <b>53%</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>7.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Konata Mumpfield</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+350</b></span><span>PROJ <b>20%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>21%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>CJ Daniels</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+950</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/2</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tyler Higbee</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+390</b></span><span>PROJ <b>24%</b></span><span>HIT <b>2/11</b></span><span>MKT <b>19%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kyle Juszczyk</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+950</b></span><span>PROJ <b>14%</b></span><span>HIT <b>2/8</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>George Kittle</b> <small>TE · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>4.6</b></span><span>HIT <b>8/12</b></span><span>MKT <b>55%</b></span><span>vs MAN <b>8.8</b></span><span>ZONE <b>10.4</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Watkins</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>15%</b></span><span>HIT <b>1/7</b></span><span>MKT <b>14%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Mike Evans</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>56.5</b></span><span>PROJ <b>65.0</b></span><span>HIT <b>4/9</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>7.9</b></span><span>ZONE <b>8.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Matthew Stafford</b> <small>QB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1500</b></span><span>PROJ <b>14%</b></span><span>HIT <b>0/12</b></span><span>MKT <b>5%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Brock Purdy</b> <small>QB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>15.5</b></span><span>PROJ <b>19.7</b></span><span>HIT <b>4/11</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Luke Farrell</b> <small>TE · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+950</b></span><span>PROJ <b>12%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Xavier Smith</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>10%</b></span><span>HIT <b>1/6</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>George Kittle</b> <small>TE · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>48.5</b></span><span>PROJ <b>52.6</b></span><span>HIT <b>3/12</b></span><span>MKT <b>49%</b></span><span>vs MAN <b>8.8</b></span><span>ZONE <b>10.4</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tutu Atwell</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1000</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/7</b></span><span>MKT <b>7%</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Colby Parkinson</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>20.5</b></span><span>PROJ <b>26.2</b></span><span>HIT <b>3/10</b></span><span>MKT <b>50%</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>7.5</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Xavier Smith</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>7.5</b></span><span>PROJ <b>13.2</b></span><span>HIT <b>5/6</b></span><span>MKT <b>49%</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>9.8</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Blake Corum</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-125</b></span><span>PROJ <b>46%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>53%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Colby Parkinson</b> <small>TE · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+350</b></span><span>PROJ <b>16%</b></span><span>HIT <b>1/10</b></span><span>MKT <b>19%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>CJ Daniels</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>0.5</b></span><span>PROJ <b>1.2</b></span><span>HIT <b>1/2</b></span><span>MKT <b>36%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Keenan Allen</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+245</b></span><span>PROJ <b>21%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>26%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Deebo Samuel Sr.</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+225</b></span><span>PROJ <b>28%</b></span><span>HIT <b>4/8</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kyren Williams</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+175</b></span><span>PROJ <b>42%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>32%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Christian McCaffrey</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-205</b></span><span>PROJ <b>58%</b></span><span>HIT <b>11/12</b></span><span>MKT <b>63%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Mike Evans</b> <small>WR · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+140</b></span><span>PROJ <b>30%</b></span><span>HIT <b>4/9</b></span><span>MKT <b>37%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>George Kittle</b> <small>TE · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+120</b></span><span>PROJ <b>36%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>41%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Blake Corum</b> <small>RB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>74.5</b></span><span>PROJ <b>52.1</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Matthew Stafford</b> <small>QB · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>0.5</b></span><span>PROJ <b>7.4</b></span><span>MKT <b>44%</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0" data-hide="1">
+            <div class="pl"><b>Konata Mumpfield</b> <small>WR · LA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>LINE <b>3.5</b></span><span>PROJ <b>2.5</b></span><span>MKT <b>54%</b></span><span>vs MAN <b>5.7</b></span><span>ZONE <b>6.4</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Christian McCaffrey</b> <small>RB · SF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>LINE <b>30.5</b></span><span>PROJ <b>37.7</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>7.1</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-lean" data-day="SUN" data-play="1" data-rank="1">
+      <header class="meta"><span>SUN · 4:25 PM ET</span><span>Lumen Field</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#0B2265;color:#fff">NYG</span>
+        <div class="tname"><b>Giants</b><small>7-4-1 · J.J. McCarthy</small></div>
+        <div class="proj">20.9</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#002244;color:#69BE28">SEA</span>
+        <div class="tname"><b>Seahawks</b><small>7-5 · Sam Darnold</small></div>
+        <div class="proj">24.2</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>NYG 40%</span><span class="cap">WIN PROB</span><span>SEA 60%</span></div>
+        <div class="wpbar"><i style="width:40.2%;background:#0B2265"></i><i style="width:59.8%;background:#002244"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>SEA -6.5</span></div>
+          <div><small>MODEL</small><span>SEA -3.4</span></div>
+          <div class="edge hot"><small>EDGE</small><span>3.1</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>NYG +6.5</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>40.5</span></div>
+          <div><small>MODEL</small><span>45.1</span></div>
+          <div class="edge hot"><small>EDGE</small><span>4.6</span></div>
+        </div>
+        <div class="pick t-lean"><span class="tier">LEAN</span>OVER 40.5</div>
+      </div>
+      <div class="ml">ML VALUE <b>NYG +277</b><span>+13.9% vs no-vig</span></div>
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">NYG PASS O <em>vs</em> SEA D</span>
+            <span class="sbar"><i class="neg" style="width:12.7%"></i></span>
+            <span class="sval neg">-0.08</span></div>
+          <div class="srow"><span class="slab">NYG RUSH O <em>vs</em> SEA D</span>
+            <span class="sbar"><i class="neg" style="width:1.6%"></i></span>
+            <span class="sval neg">-0.01</span></div>
+          <div class="srow"><span class="slab">SEA PASS O <em>vs</em> NYG D</span>
+            <span class="sbar"><i class="neg" style="width:4.8%"></i></span>
+            <span class="sval neg">-0.03</span></div>
+          <div class="srow"><span class="slab">SEA RUSH O <em>vs</em> NYG D</span>
+            <span class="sbar"><i class="neg" style="width:0.4%"></i></span>
+            <span class="sval neg">-0.00</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>NYG D</b><span>MAN 40% · C1 · PRESS 30% · BLITZ 37%</span></div><div class="dline"><b>SEA D</b><span>MAN 29% · C2 · PRESS 32% · BLITZ 21%</span></div></div>
+      <div class="chips"><span class="chip">44°F · 2 MPH</span><span class="chip">NYG CROSS-COUNTRY</span><span class="chip inj">OUT: Jaxson Dart</span><span class="chip inj">OUT: Drew Lock</span><span class="chip inj">OUT: Jadarian Price</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 5<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>AJ Barner</b> <small>TE · SEA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+240</b></span><span>PROJ <b>22%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>26%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Isaiah Likely</b> <small>TE · NYG</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+250</b></span><span>PROJ <b>33%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>25%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Malik Nabers</b> <small>WR · NYG</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+235</b></span><span>PROJ <b>35%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>26%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Zach Charbonnet</b> <small>RB · SEA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-120</b></span><span>PROJ <b>48%</b></span><span>HIT <b>1/5</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jaxon Smith-Njigba</b> <small>WR · SEA</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-125</b></span><span>PROJ <b>37%</b></span><span>HIT <b>8/12</b></span><span>MKT <b>51%</b></span></div>
+          </div>
+      </div>
+    </article>
+    <article class="card b-none" data-day="SUN" data-play="1" data-rank="0">
+      <header class="meta"><span>SUN · 8:20 PM ET</span><span>Lambeau Field</span></header>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#00338D;color:#fff">BUF</span>
+        <div class="tname"><b>Bills</b><small>10-2 · Josh Allen</small></div>
+        <div class="proj">24.1</div>
+      </div>
+      
+      <div class="team ">
+        <span class="badge" style="background:#203731;color:#FFB612">GB</span>
+        <div class="tname"><b>Packers</b><small>7-5 · Jordan Love</small></div>
+        <div class="proj">21.4</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>BUF 58%</span><span class="cap">WIN PROB</span><span>GB 42%</span></div>
+        <div class="wpbar"><i style="width:58.1%;background:#00338D"></i><i style="width:41.9%;background:#203731"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>BUF -2.5</span></div>
+          <div><small>MODEL</small><span>BUF -2.7</span></div>
+          <div class="edge "><small>EDGE</small><span>0.2</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>48.5</span></div>
+          <div><small>MODEL</small><span>45.5</span></div>
+          <div class="edge "><small>EDGE</small><span>3.0</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">BUF PASS O <em>vs</em> GB D</span>
+            <span class="sbar"><i class="neg" style="width:0.1%"></i></span>
+            <span class="sval neg">-0.00</span></div>
+          <div class="srow"><span class="slab">BUF RUSH O <em>vs</em> GB D</span>
+            <span class="sbar"><i class="pos" style="width:23.8%"></i></span>
+            <span class="sval pos">+0.14</span></div>
+          <div class="srow"><span class="slab">GB PASS O <em>vs</em> BUF D</span>
+            <span class="sbar"><i class="neg" style="width:0.4%"></i></span>
+            <span class="sval neg">-0.00</span></div>
+          <div class="srow"><span class="slab">GB RUSH O <em>vs</em> BUF D</span>
+            <span class="sbar"><i class="neg" style="width:11.3%"></i></span>
+            <span class="sval neg">-0.07</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>BUF D</b><span>MAN 31% · C2 · PRESS 33% · BLITZ 36%</span></div><div class="dline"><b>GB D</b><span>MAN 20% · C3 · PRESS 30% · BLITZ 37%</span></div></div>
+      <div class="chips"><span class="chip">32°F · 4 MPH</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 33 <em>1 PLAY</em><span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class="on" data-pm="plays">PLAYS · 1</button><button data-pm="all">ALL</button><button data-pm="pass_yds">PASS</button><button data-pm="rush_yds">RUSH</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="pass_yds" data-play="1">
+            <div class="pl"><b>Josh Allen</b> <small>QB · BUF</small></div>
+            <span class="ptier t-lean"><i>LEAN</i>U 224.5 <small>DK -113</small></span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>224.5</b></span><span>PROJ <b>193.8</b></span><span>HIT <b>5/12</b></span><span>MKT <b>50%</b></span><span>EDGE <b>+2.7</b></span><span>EV <b>+5%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Kaleb Johnson</b> <small>RB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+950</b></span><span>PROJ <b>19%</b></span><span>HIT <b>1/10</b></span><span>MKT <b>11%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jonnu Smith</b> <small>TE · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2800</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/4</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Skyy Moore</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2500</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/8</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Skyler Bell</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1500</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/3</b></span><span>MKT <b>6%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Keleki Latu</b> <small>TE · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+3000</b></span><span>PROJ <b>9%</b></span><span>HIT <b>1/10</b></span><span>MKT <b>3%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Mark Redman</b> <small>TE · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2000</b></span><span>PROJ <b>11%</b></span><span>HIT <b>0/3</b></span><span>MKT <b>5%</b></span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Love</b> <small>QB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>LINE <b>262.5</b></span><span>PROJ <b>274.6</b></span><span>HIT <b>4/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>MarShawn Lloyd</b> <small>RB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1000</b></span><span>PROJ <b>23%</b></span><span>HIT <b>2/10</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Ty Johnson</b> <small>RB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+700</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/10</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Chris Brooks</b> <small>RB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1100</b></span><span>PROJ <b>13%</b></span><span>HIT <b>0/7</b></span><span>MKT <b>8%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Savion Williams</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>13%</b></span><span>HIT <b>1/7</b></span><span>MKT <b>15%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>DJ Moore</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+270</b></span><span>PROJ <b>27%</b></span><span>HIT <b>4/10</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>James Cook</b> <small>RB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>96.5</b></span><span>PROJ <b>101.6</b></span><span>HIT <b>6/12</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>J. Michael Sturdivant</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2000</b></span><span>PROJ <b>10%</b></span><span>HIT <b>1/11</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Greg Dortch</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+2000</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/12</b></span><span>MKT <b>4%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Ray Davis</b> <small>RB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1500</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/11</b></span><span>MKT <b>5%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jackson Hawes</b> <small>TE · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+1600</b></span><span>PROJ <b>10%</b></span><span>HIT <b>0/7</b></span><span>MKT <b>5%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tyrell Shavers</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+700</b></span><span>PROJ <b>13%</b></span><span>HIT <b>0/3</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Khalil Shakir</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+370</b></span><span>PROJ <b>21%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>20%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Bo Melton</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+850</b></span><span>PROJ <b>11%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Dawson Knox</b> <small>TE · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+650</b></span><span>PROJ <b>14%</b></span><span>HIT <b>1/12</b></span><span>MKT <b>12%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Jacobs</b> <small>RB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>57.5</b></span><span>PROJ <b>65.6</b></span><span>HIT <b>1/4</b></span><span>MKT <b>50%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Keon Coleman</b> <small>WR · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+550</b></span><span>PROJ <b>22%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>14%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Dalton Kincaid</b> <small>TE · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+330</b></span><span>PROJ <b>22%</b></span><span>HIT <b>3/11</b></span><span>MKT <b>22%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Tucker Kraft</b> <small>TE · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+245</b></span><span>PROJ <b>23%</b></span><span>HIT <b>3/12</b></span><span>MKT <b>27%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Jordan Love</b> <small>QB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+800</b></span><span>PROJ <b>13%</b></span><span>HIT <b>2/12</b></span><span>MKT <b>9%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Allen</b> <small>QB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-120</b></span><span>PROJ <b>35%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>52%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Christian Watson</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+125</b></span><span>PROJ <b>33%</b></span><span>HIT <b>7/12</b></span><span>MKT <b>42%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Matthew Golden</b> <small>WR · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>+115</b></span><span>PROJ <b>36%</b></span><span>HIT <b>6/12</b></span><span>MKT <b>42%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Jacobs</b> <small>RB · GB</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-140</b></span><span>PROJ <b>39%</b></span><span>HIT <b>2/4</b></span><span>MKT <b>52%</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0" data-hide="1">
+            <div class="pl"><b>James Cook</b> <small>RB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>LINE <b>-160</b></span><span>PROJ <b>52%</b></span><span>HIT <b>11/12</b></span><span>MKT <b>55%</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0" data-hide="1">
+            <div class="pl"><b>Josh Allen</b> <small>QB · BUF</small></div>
+            <span class="pnone">NO PLAY</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>LINE <b>29.5</b></span><span>PROJ <b>33.8</b></span></div>
+          </div>
+      </div>
+    </article></div>
+  </section>
+  <section class="day" data-day="MON">
+    <div class="dayhead"><h2>MONDAY, DECEMBER 14</h2><span>1 GAME</span></div>
+    <div class="grid">
+    <article class="card b-none" data-day="MON" data-play="0" data-rank="0">
+      <header class="meta"><span>MON · 8:15 PM ET</span><span>EverBank Stadium</span></header>
+      
+      <div class="team ">
+        <span class="badge" style="background:#FFB612;color:#000">PIT</span>
+        <div class="tname"><b>Steelers</b><small>8-4 · Aaron Rodgers</small></div>
+        <div class="proj">16.9</div>
+      </div>
+      
+      <div class="team fav">
+        <span class="badge" style="background:#006778;color:#fff">JAX</span>
+        <div class="tname"><b>Jaguars</b><small>8-4 · Trevor Lawrence</small></div>
+        <div class="proj">26.3</div>
+      </div>
+      
+      <div class="wp">
+        <div class="wplab"><span>PIT 24%</span><span class="cap">WIN PROB</span><span>JAX 76%</span></div>
+        <div class="wpbar"><i style="width:24.3%;background:#FFB612"></i><i style="width:75.7%;background:#006778"></i></div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">SPREAD</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>JAX -6.5</span></div>
+          <div><small>MODEL</small><span>JAX -9.4</span></div>
+          <div class="edge "><small>EDGE</small><span>2.9</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="mkt">
+        <div class="mlabel">TOTAL</div>
+        <div class="cols">
+          <div><small>VEGAS</small><span>40.5</span></div>
+          <div><small>MODEL</small><span>43.2</span></div>
+          <div class="edge "><small>EDGE</small><span>2.7</span></div>
+        </div>
+        <div class="pick none">NO PLAY</div>
+      </div>
+      
+      <div class="strip"><div class="mlabel">EPA MATCHUP <em>(+ = offense edge)</em></div>
+          <div class="srow"><span class="slab">PIT PASS O <em>vs</em> JAX D</span>
+            <span class="sbar"><i class="neg" style="width:28.5%"></i></span>
+            <span class="sval neg">-0.17</span></div>
+          <div class="srow"><span class="slab">PIT RUSH O <em>vs</em> JAX D</span>
+            <span class="sbar"><i class="pos" style="width:4.6%"></i></span>
+            <span class="sval pos">+0.03</span></div>
+          <div class="srow"><span class="slab">JAX PASS O <em>vs</em> PIT D</span>
+            <span class="sbar"><i class="pos" style="width:12.5%"></i></span>
+            <span class="sval pos">+0.08</span></div>
+          <div class="srow"><span class="slab">JAX RUSH O <em>vs</em> PIT D</span>
+            <span class="sbar"><i class="pos" style="width:4.5%"></i></span>
+            <span class="sval pos">+0.03</span></div><div class="mlabel dlab">DEFENSE <em>(man/shell/pressure 2025 · blitz 2026)</em></div><div class="dline"><b>PIT D</b><span>MAN 36% · C3 · PRESS 29% · BLITZ 31%</span></div><div class="dline"><b>JAX D</b><span>MAN 24% · C3 · PRESS 27% · BLITZ 34%</span></div></div>
+      <div class="chips"><span class="chip">67°F · 10 MPH · RAIN 50%</span></div>
+      
+      <button class="ptoggle" aria-expanded="false">PLAYER PROPS · 24<span class="car">▾</span></button>
+      <div class="props" hidden>
+        <div class="pfilt"><button class=on data-pm="all">ALL</button><button data-pm="pass_yds">PASS</button><button data-pm="rush_yds">RUSH</button><button data-pm="rec_yds">REC YDS</button><button data-pm="receptions">REC</button><button data-pm="atd">TD</button></div>
+        
+          <div class="prow" data-m="pass_yds" data-play="0">
+            <div class="pl"><b>Aaron Rodgers</b> <small>QB · PIT</small></div>
+            <span class="pproj">213.4</span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>PROJ <b>213.4</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0">
+            <div class="pl"><b>Jaylen Warren</b> <small>RB · PIT</small></div>
+            <span class="pproj">72.5</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>PROJ <b>72.5</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0">
+            <div class="pl"><b>Rico Dowdle</b> <small>RB · PIT</small></div>
+            <span class="pproj">26.4</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>PROJ <b>26.4</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>DK Metcalf</b> <small>WR · PIT</small></div>
+            <span class="pproj">49.9</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>49.9</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>9.2</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>Germie Bernard</b> <small>WR · PIT</small></div>
+            <span class="pproj">37.5</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>37.5</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>Pat Freiermuth</b> <small>TE · PIT</small></div>
+            <span class="pproj">32.4</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>32.4</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>8.0</b></span><span>ZONE <b>8.3</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>DK Metcalf</b> <small>WR · PIT</small></div>
+            <span class="pproj">3.9</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>3.9</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.7</b></span><span>ZONE <b>9.2</b></span><span class="cov ">COV +1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>Germie Bernard</b> <small>WR · PIT</small></div>
+            <span class="pproj">3.5</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>3.5</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>Jaylen Warren</b> <small>RB · PIT</small></div>
+            <span class="pproj">3.4</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>3.4</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.1</b></span><span>ZONE <b>6.9</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Jaylen Warren</b> <small>RB · PIT</small></div>
+            <span class="pproj">46%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>46%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>DK Metcalf</b> <small>WR · PIT</small></div>
+            <span class="pproj">27%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>27%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Pat Freiermuth</b> <small>TE · PIT</small></div>
+            <span class="pproj">19%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>19%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="pass_yds" data-play="0">
+            <div class="pl"><b>Trevor Lawrence</b> <small>QB · JAX</small></div>
+            <span class="pproj">255.7</span>
+            <div class="pm"><span class="mk">PASS YDS</span><span>PROJ <b>255.7</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0">
+            <div class="pl"><b>Bhayshul Tuten</b> <small>RB · JAX</small></div>
+            <span class="pproj">67.0</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>PROJ <b>67.0</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rush_yds" data-play="0">
+            <div class="pl"><b>Ameer Abdullah</b> <small>RB · JAX</small></div>
+            <span class="pproj">32.2</span>
+            <div class="pm"><span class="mk">RUSH YDS</span><span>PROJ <b>32.2</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>Parker Washington</b> <small>WR · JAX</small></div>
+            <span class="pproj">68.8</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>68.8</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>9.2</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>Jakobi Meyers</b> <small>WR · JAX</small></div>
+            <span class="pproj">48.7</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>48.7</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>7.7</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="rec_yds" data-play="0">
+            <div class="pl"><b>Brenton Strange</b> <small>TE · JAX</small></div>
+            <span class="pproj">32.3</span>
+            <div class="pm"><span class="mk">REC YDS</span><span>PROJ <b>32.3</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>8.3</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>Parker Washington</b> <small>WR · JAX</small></div>
+            <span class="pproj">4.8</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>4.8</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>6.5</b></span><span>ZONE <b>9.2</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>Jakobi Meyers</b> <small>WR · JAX</small></div>
+            <span class="pproj">4.2</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>4.2</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.5</b></span><span>ZONE <b>7.7</b></span><span class="cov ">COV 0%</span></div>
+          </div>
+          <div class="prow" data-m="receptions" data-play="0">
+            <div class="pl"><b>Brenton Strange</b> <small>TE · JAX</small></div>
+            <span class="pproj">3.6</span>
+            <div class="pm"><span class="mk">RECEPTIONS</span><span>PROJ <b>3.6</b></span><span>LINE <b>none yet</b></span><span>vs MAN <b>7.3</b></span><span>ZONE <b>8.3</b></span><span class="cov ">COV -1%</span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Bhayshul Tuten</b> <small>RB · JAX</small></div>
+            <span class="pproj">44%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>44%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Parker Washington</b> <small>WR · JAX</small></div>
+            <span class="pproj">41%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>41%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+          <div class="prow" data-m="atd" data-play="0">
+            <div class="pl"><b>Chris Rodriguez Jr.</b> <small>RB · JAX</small></div>
+            <span class="pproj">34%</span>
+            <div class="pm"><span class="mk">ANYTIME TD</span><span>PROJ <b>34%</b></span><span>LINE <b>none yet</b></span></div>
+          </div>
+      </div>
+    </article></div>
+  </section>
+  <p class="foot">Model trained on in-season team EPA only, shrunk toward league average. Edges in points vs. market. LEAN / PLAY / HAMMER tiers. Not betting advice.</p>
+</div>
+<script>
+document.querySelectorAll('.ptoggle').forEach(b=>b.onclick=()=>{
+  const p=b.nextElementSibling, open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open);
+});
+document.querySelectorAll('.pfilt button').forEach(b=>b.onclick=()=>{
+  const box=b.closest('.props'), f=b.dataset.pm;
+  box.querySelectorAll('.pfilt button').forEach(x=>x.classList.toggle('on',x===b));
+  box.querySelectorAll('.prow').forEach(r=>r.removeAttribute('data-hide'));
+  box.querySelectorAll('.prow').forEach(r=>r.classList.toggle('hide',
+    f==='plays'?r.dataset.play!=='1':(f!=='all'&&r.dataset.m!==f)));
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',
+    f==='plays'?c.dataset.play!=='1':(f!=='all'&&c.dataset.day!==f)));
+  document.querySelectorAll('.day').forEach(s=>s.classList.toggle('hide',
+    !s.querySelector('.card:not(.hide)')));
+});
+</script></body></html>
