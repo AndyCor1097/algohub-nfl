@@ -282,7 +282,35 @@ def load_passing(season, refresh=False):
             if not df.empty:
                 print(f"  passing_{season}: using weekly QBR", flush=True)
         return df
-    return _cached(f"passing_{season}", fetch, refresh)
+    df = _cached(f"passing_{season}", fetch, refresh)
+    if season >= CURRENT_SEASON:
+        df = _passing_from_pstats(df, season, refresh)
+    return df
+
+
+def _passing_from_pstats(df, season, refresh):
+    """nfldata.org's passing stats stopped at week 7 (Oct 28 2026), so every team kept its week-7 QB
+    (Cousins on LV, Watson on CLE, Jones on IND...). nflverse weekly player stats update after every game:
+    use them for every week they cover. This is what picks 'last week's starter' (most attempts)."""
+    try:
+        ps = load_player_week(season, refresh)
+    except Exception as ex:
+        print(f"  ! passing backup: {type(ex).__name__}", flush=True)
+        return df
+    if ps is None or ps.empty or "attempts" not in ps.columns:
+        return df
+    ps = ps[pd.to_numeric(ps.attempts, errors="coerce").fillna(0) > 0]
+    new = pd.DataFrame({"player_id": ps.player_id, "player_name": ps.player_display_name,
+                        "recent_team": ps.team, "season": ps.season, "week": ps.week,
+                        "season_type": ps.get("season_type"), "attempts": ps.attempts,
+                        "passing_epa": ps.get("passing_epa")})
+    if df is None or df.empty:
+        return new
+    have = set(new.week.unique())
+    old = df[~df.week.isin(have)]
+    out = pd.concat([old, new[[c for c in new.columns if c in df.columns or c in new.columns]]], ignore_index=True)
+    print(f"  passing_{season}: weeks {sorted(have)[0]}-{max(have)} from nflverse player stats", flush=True)
+    return out
 
 
 NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/download"
